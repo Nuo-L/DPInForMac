@@ -1,13 +1,8 @@
-# Build artifacts
 build/
+DPInForMac.app/
+DPInForMac.zip
 PadDisplayBar.app/
 PadDisplayBar.zip
 *.o
 *.dSYM/
-
-# macOS & IDE
 .DS_Store
-.vscode/
-.idea/
-*.swp
-*~

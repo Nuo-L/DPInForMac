@@ -319,22 +319,43 @@ class DisplayManager {
         }
     }
 
-    /// 判断外接显示器名称是否为小米平板 DP-IN（用于多显示器安全防误劫持）
-    static func isLikelyXiaomiPadName(_ name: String) -> Bool {
+    /// 判断外接显示器名称是否属于内置或用户自定义的 DP-IN 设备白名单（用于多显示器安全防误劫持）
+    static func isLikelyDPInDeviceName(_ name: String, customKeywords: String = "") -> Bool {
         let lower = name.lowercased()
-        return lower.contains("mi display") ||
+        if lower.contains("mi display") ||
             lower.contains("xiaomi") ||
             lower.contains("redmi") ||
             lower.contains("mipad") ||
-            lower.contains("mi pad")
+            lower.contains("mi pad") ||
+            lower.contains("dp-in") ||
+            lower.contains("dpin") {
+            return true
+        }
+        if !customKeywords.isEmpty {
+            for raw in customKeywords.split(whereSeparator: { $0 == "," || $0 == "，" || $0 == ";" || $0 == "\n" }) {
+                let token = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                if !token.isEmpty && lower.contains(token) {
+                    return true
+                }
+            }
+        }
+        return false
     }
 
-    /// 从在线显示器列表中匹配目标物理副屏（`onlyXiaomiPad == true` 时仅接管 MI DISPLAY / 小米设备，避免误劫持普通 4K 显示器或投影仪）
-    static func matchTargetExternalDisplay(from displays: [DisplayInfo], onlyXiaomiPad: Bool) -> DisplayInfo? {
+    static func isLikelyXiaomiPadName(_ name: String) -> Bool {
+        return isLikelyDPInDeviceName(name)
+    }
+
+    /// 从在线显示器列表中匹配目标物理副屏（`onlyXiaomiPad == true` 时仅接管白名单 DP-IN 设备，避免误劫持普通 4K 显示器或投影仪）
+    static func matchTargetExternalDisplay(
+        from displays: [DisplayInfo],
+        onlyXiaomiPad: Bool,
+        customKeywords: String = ""
+    ) -> DisplayInfo? {
         let externals = displays.filter { !$0.isMain && !$0.isVirtual }
         if externals.isEmpty { return nil }
-        if let mi = externals.first(where: { isLikelyXiaomiPadName($0.name) }) {
-            return mi
+        if let matched = externals.first(where: { isLikelyDPInDeviceName($0.name, customKeywords: customKeywords) }) {
+            return matched
         }
         return onlyXiaomiPad ? nil : externals.first
     }

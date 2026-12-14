@@ -693,6 +693,23 @@ runTest("33. USB-ADB sleep/wake sync works even when adbIP is empty") {
     assertEqual(capturedArgs.last ?? [], ["shell", "input", "keyevent", "223"], "screensDidSleep must fire over USB-ADB even with empty adbIP")
 }
 
+runTest("34. Extensible DP-IN custom keywords allowlist and AppLang EN/ZH switching") {
+    let customOnly = [
+        DisplayInfo(id: 1, name: "Built-in Retina Display", isMain: true, isVirtual: false, resolution: "", maxRefreshRate: 60),
+        DisplayInfo(id: 40, name: "Lenovo Yoga Tab Plus", isMain: false, isVirtual: false, resolution: "", maxRefreshRate: 120)
+    ]
+    assertTrue(DisplayManager.matchTargetExternalDisplay(from: customOnly, onlyXiaomiPad: true, customKeywords: "") == nil, "Non-Xiaomi display blocked without custom keyword")
+    let matched = DisplayManager.matchTargetExternalDisplay(from: customOnly, onlyXiaomiPad: true, customKeywords: "Portable, Lenovo")
+    assertEqual(matched?.id ?? 0, 40, "Custom DP-IN keyword must allowlisted external display")
+
+    let savedMode = AppLang.mode
+    AppLang.mode = .en
+    assertEqual(L("中文", "English"), "English", "English mode returns English text")
+    AppLang.mode = .zh
+    assertEqual(L("中文", "English"), "中文", "Chinese mode returns Chinese text")
+    AppLang.mode = savedMode
+}
+
         // MARK: - Summary
 
         print("\nTests finished: \(totalTests - failedTests)/\(totalTests) passed.")

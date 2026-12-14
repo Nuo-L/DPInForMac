@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>com.user.PadDisplayBar</string>
+    <string>com.user.DPInForMac</string>
     <key>CFBundleName</key>
-    <string>PadDisplayBar</string>
+    <string>DPInForMac</string>
     <key>CFBundleDisplayName</key>
-    <string>PadDisplayBar</string>
+    <string>DPInForMac</string>
     <key>CFBundleExecutable</key>
-    <string>PadDisplayBar</string>
+    <string>DPInForMac</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundlePackageType</key>
@@ -25,6 +25,6 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>PadDisplayBar 需要屏幕录制权限以在常驻画中画浮窗中实时预览副屏中的应用窗口与界面。</string>
+    <string>DPInForMac requires Screen Recording permission to preview the secondary display in the 60fps floating PiP window.</string>
 </dict>
 </plist>

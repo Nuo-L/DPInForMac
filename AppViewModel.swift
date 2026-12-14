@@ -21,6 +21,7 @@ class AppViewModel: ObservableObject {
         static let enableMouseBarrier = "PadPref.EnableMouseBarrier"
         static let autoDestroyOnDisconnect = "PadPref.AutoDestroyOnDisconnect"
         static let onlyXiaomiPadDisplay = "PadPref.OnlyXiaomiPadDisplay"
+        static let customDPInKeywords = "PadPref.CustomDPInKeywords"
         static let preventDpAudioHijack = "PadPref.PreventDpAudioHijack"
         static let enableGlobalHotkeys = "PadPref.EnableGlobalHotkeys"
         static let autoRestoreWindows = "PadPref.AutoRestoreWindows"
@@ -125,13 +126,27 @@ class AppViewModel: ObservableObject {
         didSet { persist(autoDestroyOnDisconnect, forKey: PrefKey.autoDestroyOnDisconnect) }
     }
 
-    // 🌟 多显示器安全：默认仅自动接管小米平板 (MI DISPLAY)，防止误劫持普通 4K 显示器或投影仪
+    // 🌟 多显示器安全：默认仅自动接管白名单 DP-IN 设备，防止误劫持普通 4K 显示器或投影仪
     @Published var onlyXiaomiPadDisplay: Bool = true {
         didSet {
             persist(onlyXiaomiPadDisplay, forKey: PrefKey.onlyXiaomiPadDisplay)
             if !isLoadingPreferences {
                 syncPreferredExternalDisplayID()
             }
+        }
+    }
+    @Published var customDPInKeywords: String = "" {
+        didSet {
+            persist(customDPInKeywords, forKey: PrefKey.customDPInKeywords)
+            if !isLoadingPreferences {
+                syncPreferredExternalDisplayID()
+            }
+        }
+    }
+    @Published var appLanguage: AppLanguage = AppLang.mode {
+        didSet {
+            AppLang.mode = appLanguage
+            UserDefaults.standard.set(appLanguage.rawValue, forKey: AppLang.prefKey)
         }
     }
 
@@ -226,7 +241,11 @@ class AppViewModel: ObservableObject {
     private var screenChangeWorkItem: DispatchWorkItem?
 
     var targetExternalDisplay: DisplayInfo? {
-        return DisplayManager.matchTargetExternalDisplay(from: displays, onlyXiaomiPad: onlyXiaomiPadDisplay)
+        return DisplayManager.matchTargetExternalDisplay(
+            from: displays,
+            onlyXiaomiPad: onlyXiaomiPadDisplay,
+            customKeywords: customDPInKeywords
+        )
     }
 
     var hasExternalDisplay: Bool {
@@ -317,6 +336,7 @@ class AppViewModel: ObservableObject {
         if ud.object(forKey: PrefKey.enableMouseBarrier) != nil { enableMouseBarrier = ud.bool(forKey: PrefKey.enableMouseBarrier) }
         if ud.object(forKey: PrefKey.autoDestroyOnDisconnect) != nil { autoDestroyOnDisconnect = ud.bool(forKey: PrefKey.autoDestroyOnDisconnect) }
         if ud.object(forKey: PrefKey.onlyXiaomiPadDisplay) != nil { onlyXiaomiPadDisplay = ud.bool(forKey: PrefKey.onlyXiaomiPadDisplay) }
+        if let kw = ud.string(forKey: PrefKey.customDPInKeywords) { customDPInKeywords = kw }
         if ud.object(forKey: PrefKey.preventDpAudioHijack) != nil { preventDpAudioHijack = ud.bool(forKey: PrefKey.preventDpAudioHijack) }
         if ud.object(forKey: PrefKey.enableGlobalHotkeys) != nil { enableGlobalHotkeys = ud.bool(forKey: PrefKey.enableGlobalHotkeys) }
         if ud.object(forKey: PrefKey.autoRestoreWindows) != nil { autoRestoreWindows = ud.bool(forKey: PrefKey.autoRestoreWindows) }

@@ -20,9 +20,9 @@ private enum SettingsTab: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .display: return "显示"
-        case .interaction: return "交互"
-        case .ecosystem: return "联动"
+        case .display: return L("显示", "Display")
+        case .interaction: return L("交互", "Input")
+        case .ecosystem: return L("联动", "System")
         }
     }
 
@@ -95,7 +95,7 @@ struct ContentView: View {
 
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) {
-                    Text("PadDisplayBar")
+                    Text("DPInForMac")
                         .font(.system(size: 12.5, weight: .semibold))
                     statusPill
                 }
@@ -118,7 +118,7 @@ struct ContentView: View {
                         .clipShape(Capsule())
                 }
                 .buttonStyle(PlainButtonStyle())
-                .help("点击刷新平板电量与温度 (USB-ADB)")
+                .help(L("点击刷新平板电量与温度 (USB-ADB)", "Click to refresh battery & temp (USB-ADB)"))
             }
 
             Button(action: {
@@ -134,7 +134,7 @@ struct ContentView: View {
                     .clipShape(Circle())
             }
             .buttonStyle(PlainButtonStyle())
-            .help("偏好设置")
+            .help(L("偏好设置", "Settings"))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -145,7 +145,7 @@ struct ContentView: View {
         if viewModel.isWirelessMode {
             HStack(spacing: 3) {
                 Circle().fill(Color.orange).frame(width: 5, height: 5)
-                Text("无线")
+                Text(L("无线", "Wireless"))
                     .font(.system(size: 9, weight: .semibold))
                     .foregroundColor(.orange)
             }
@@ -158,7 +158,7 @@ struct ContentView: View {
             let badgeColor: Color = degraded ? .orange : .green
             HStack(spacing: 3) {
                 Circle().fill(badgeColor).frame(width: 5, height: 5)
-                Text(degraded ? "降频" : "\(Int(viewModel.selectedRefreshRate))Hz")
+                Text(degraded ? L("降频", "60Hz") : "\(Int(viewModel.selectedRefreshRate))Hz")
                     .font(.system(size: 9, weight: .semibold, design: .monospaced))
                     .foregroundColor(badgeColor)
             }
@@ -167,7 +167,7 @@ struct ContentView: View {
             .background(badgeColor.opacity(0.14))
             .clipShape(Capsule())
         } else if viewModel.hasExternalDisplay {
-            Text("已接入")
+            Text(L("已接入", "Ready"))
                 .font(.system(size: 9, weight: .medium))
                 .foregroundColor(.blue)
                 .padding(.horizontal, 5)
@@ -184,7 +184,11 @@ struct ContentView: View {
                 // 顶部：副屏连接状态 + 主开关
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(viewModel.isVirtualActive ? "视网膜副屏已点亮" : (viewModel.hasExternalDisplay ? "检测到外接平板" : "等待连接小米平板"))
+                        Text(viewModel.isVirtualActive
+                             ? L("视网膜副屏已点亮", "Retina Display Active")
+                             : (viewModel.hasExternalDisplay
+                                ? L("检测到 DP-IN 外接屏", "DP-IN Display Detected")
+                                : L("等待连接 DP-IN 外接设备", "Waiting for DP-IN Display")))
                             .font(.system(size: 12, weight: .semibold))
                         Text(heroSubtitle)
                             .font(.system(size: 9.5, design: viewModel.isVirtualActive ? .monospaced : .default))
@@ -208,11 +212,11 @@ struct ContentView: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.system(size: 10))
                             .foregroundColor(.orange)
-                        Text("物理 DP 链路未达 \(Int(viewModel.selectedRefreshRate))Hz")
+                        Text(L("物理 DP 链路未达 \(Int(viewModel.selectedRefreshRate))Hz", "Physical DP link below \(Int(viewModel.selectedRefreshRate))Hz"))
                             .font(.system(size: 9.5, weight: .medium))
                             .foregroundColor(.orange)
                         Spacer()
-                        Button("锁定高刷") {
+                        Button(L("锁定高刷", "Lock High Hz")) {
                             viewModel.mirrorToExternalDisplay()
                         }
                         .font(.system(size: 9.5, weight: .semibold))
@@ -244,7 +248,7 @@ struct ContentView: View {
                     // 视网膜缩放 4 档一键胶囊
                     VStack(alignment: .leading, spacing: 5) {
                         HStack {
-                            Text("视网膜缩放")
+                            Text(L("视网膜缩放", "Retina Scaling"))
                                 .font(.system(size: 10, weight: .medium))
                                 .foregroundColor(.secondary)
                             Spacer()
@@ -255,10 +259,10 @@ struct ContentView: View {
 
                         SegmentedPillBar(
                             options: [
-                                (0, "更多空间"),
-                                (1, "标准"),
-                                (2, "大字"),
-                                (3, "超大")
+                                (0, L("更多空间", "More Space")),
+                                (1, L("标准", "Default")),
+                                (2, L("大字", "Larger")),
+                                (3, L("超大", "Largest"))
                             ],
                             selection: Binding(
                                 get: { viewModel.selectedScaleTier },
@@ -281,16 +285,16 @@ struct ContentView: View {
                 : viewModel.physicalLinkSummary
         }
         return viewModel.hasExternalDisplay
-            ? "点击右侧开关开启 HiDPI 镜像"
-            : "插入 USB-C DP 线将自动接管 · 右键图标可快捷操作"
+            ? L("点击右侧开关开启 HiDPI 镜像", "Toggle switch to start HiDPI mirroring")
+            : L("插入 USB-C DP 线将自动接管 · 右键图标可快捷操作", "Plug USB-C DP cable to auto-connect · Right-click icon")
     }
 
     private func scaleTierHint(_ tier: Int) -> String {
         switch tier {
-        case 0: return "高密度工作区"
-        case 1: return "2× 推荐锐利"
-        case 2: return "舒适阅读"
-        case 3: return "远距大字"
+        case 0: return L("高密度工作区", "Dense Workspace")
+        case 1: return L("2× 推荐锐利", "2× Recommended")
+        case 2: return L("舒适阅读", "Comfortable")
+        case 3: return L("远距大字", "Large Text")
         default: return ""
         }
     }
@@ -301,8 +305,8 @@ struct ContentView: View {
             HStack(spacing: 8) {
                 ControlTileButton(
                     icon: viewModel.isPortrait ? "ipad" : "ipad.landscape",
-                    title: viewModel.isPortrait ? "竖屏阅读" : "横屏显示",
-                    subtitle: viewModel.isVirtualActive ? "点击旋转方向" : "需先开启副屏",
+                    title: viewModel.isPortrait ? L("竖屏阅读", "Portrait") : L("横屏显示", "Landscape"),
+                    subtitle: viewModel.isVirtualActive ? L("点击旋转方向", "Tap to rotate") : L("需先开启副屏", "Enable display first"),
                     isActive: viewModel.isVirtualActive && viewModel.isPortrait,
                     accentColor: Color(NSColor.systemBlue),
                     isEnabled: viewModel.isVirtualActive,
@@ -311,8 +315,8 @@ struct ContentView: View {
 
                 ControlTileButton(
                     icon: viewModel.isFloatingPipEnabled ? "pip.fill" : "pip.enter",
-                    title: "画中画浮窗",
-                    subtitle: viewModel.isFloatingPipEnabled ? "60fps 悬浮中 · ⌃⌥P" : "角落预览 · ⌃⌥P",
+                    title: L("画中画浮窗", "Floating PiP"),
+                    subtitle: viewModel.isFloatingPipEnabled ? L("60fps 悬浮中 · ⌃⌥P", "60fps Live · ⌃⌥P") : L("角落预览 · ⌃⌥P", "Preview · ⌃⌥P"),
                     isActive: viewModel.isFloatingPipEnabled,
                     accentColor: .purple,
                     isEnabled: true,
@@ -323,21 +327,23 @@ struct ContentView: View {
             HStack(spacing: 8) {
                 ControlTileButton(
                     icon: "hand.point.up.left.fill",
-                    title: "无线触控",
+                    title: L("无线触控", "Wireless Touch"),
                     subtitle: viewModel.isWirelessMode
-                        ? (viewModel.wirelessPairingCode.isEmpty ? "RemoComp 推流中" : "配对码 \(viewModel.wirelessPairingCode)")
-                        : (viewModel.isRemoCompInstalled ? "手指触控模式" : "需安装 RemoComp (可选)"),
+                        ? (viewModel.wirelessPairingCode.isEmpty ? L("RemoComp 推流中", "Streaming") : L("配对码 \(viewModel.wirelessPairingCode)", "Code \(viewModel.wirelessPairingCode)"))
+                        : (viewModel.isRemoCompInstalled ? L("手指触控模式", "Touch Mode") : L("需安装 RemoComp (可选)", "RemoComp Optional")),
                     isActive: viewModel.isWirelessMode,
                     accentColor: .orange,
                     isEnabled: viewModel.isRemoCompInstalled || viewModel.isWirelessMode,
                     action: { viewModel.toggleWirelessMode(!viewModel.isWirelessMode) }
                 )
-                .help(viewModel.isRemoCompInstalled ? "使用 RemoComp 无线推流并启用多点手指触控" : "可选扩展：安装 remocomp-host 后即可无线推流与手指触控（不影响有线 DP-IN）")
+                .help(viewModel.isRemoCompInstalled
+                      ? L("使用 RemoComp 无线推流并启用多点手指触控", "Stream wirelessly via RemoComp for multi-touch")
+                      : L("可选扩展：安装 remocomp-host 后即可无线推流与手指触控（不影响有线 DP-IN）", "Optional: install remocomp-host for wireless touch (wired DP-IN works standalone)"))
 
                 ControlTileButton(
                     icon: "rectangle.split.2x1",
-                    title: "鼠标阻尼墙",
-                    subtitle: viewModel.enableMouseBarrier ? "按 Option 穿透" : "已关闭防误滑",
+                    title: L("鼠标阻尼墙", "Mouse Barrier"),
+                    subtitle: viewModel.enableMouseBarrier ? L("按 Option 穿透", "Hold Option to pass") : L("已关闭防误滑", "Disabled"),
                     isActive: viewModel.enableMouseBarrier,
                     accentColor: Color(NSColor.systemTeal),
                     isEnabled: true,
@@ -353,19 +359,19 @@ struct ContentView: View {
             HStack(spacing: 6) {
                 QuickActionPill(
                     icon: "rectangle.portrait.and.arrow.right",
-                    title: "移至副屏",
+                    title: L("移至副屏", "To Display"),
                     shortcut: "⌃⌥→",
                     action: { viewModel.moveFocusedWindowToPad() }
                 )
                 QuickActionPill(
                     icon: "arrow.uturn.backward",
-                    title: "收回主屏",
+                    title: L("收回主屏", "To Mac"),
                     shortcut: "⌃⌥←",
                     action: { viewModel.moveFocusedWindowToMac() }
                 )
                 QuickActionPill(
                     icon: "cursorarrow.motionlines",
-                    title: "瞬移光标",
+                    title: L("瞬移光标", "Warp Cursor"),
                     shortcut: "⌃⌥M",
                     action: { viewModel.teleportCursor() }
                 )
@@ -378,7 +384,7 @@ struct ContentView: View {
         ControlCard {
             VStack(alignment: .leading, spacing: 9) {
                 HStack(spacing: 6) {
-                    Text("显示调节")
+                    Text(L("显示调节", "Display Adjust"))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.secondary)
 
@@ -386,7 +392,7 @@ struct ContentView: View {
                         HStack(spacing: 3) {
                             Image(systemName: viewModel.useHardwareBrightness ? "bolt.fill" : "slider.horizontal.3")
                                 .font(.system(size: 8.5))
-                            Text(viewModel.useHardwareBrightness ? "硬件背光" : "软件调光")
+                            Text(viewModel.useHardwareBrightness ? L("硬件背光", "HW Backlight") : L("软件调光", "SW Gamma"))
                                 .font(.system(size: 9, weight: .medium))
                         }
                         .foregroundColor(viewModel.useHardwareBrightness ? Color(NSColor.systemBlue) : .secondary)
@@ -396,7 +402,7 @@ struct ContentView: View {
                         .clipShape(Capsule())
                     }
                     .buttonStyle(PlainButtonStyle())
-                    .help("硬件背光通过 USB-ADB 直调平板屏幕背光，省电不发灰")
+                    .help(L("硬件背光通过 USB-ADB 直调平板屏幕背光，省电不发灰", "Hardware backlight adjusts panel brightness over USB-ADB"))
 
                     Spacer()
 
@@ -410,7 +416,7 @@ struct ContentView: View {
                         .frame(maxWidth: 108)
                     }
 
-                    Button("重置") {
+                    Button(L("重置", "Reset")) {
                         viewModel.resetBrightnessAndTemp()
                     }
                     .font(.system(size: 10))
@@ -464,7 +470,7 @@ struct ContentView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "display")
                         .font(.system(size: 10))
-                    Text("显示器设置")
+                    Text(L("显示器设置", "Displays"))
                         .font(.system(size: 10.5))
                 }
                 .foregroundColor(.secondary)
@@ -476,13 +482,13 @@ struct ContentView: View {
                     HStack(spacing: 4) {
                         Image(systemName: "arrow.triangle.2.circlepath")
                             .font(.system(size: 10))
-                        Text("重新对齐")
+                        Text(L("重新对齐", "Re-align"))
                             .font(.system(size: 10.5))
                     }
                     .foregroundColor(.secondary)
                 }
                 .buttonStyle(PlainButtonStyle())
-                .help("重新对齐原生高刷与相对方位")
+                .help(L("重新对齐原生高刷与相对方位", "Re-align native refresh rate and placement"))
             }
 
             Spacer()
@@ -491,7 +497,7 @@ struct ContentView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "power")
                         .font(.system(size: 9.5))
-                    Text("退出")
+                    Text(L("退出", "Quit"))
                         .font(.system(size: 10.5))
                 }
                 .foregroundColor(.secondary)
@@ -515,7 +521,7 @@ struct ContentView: View {
                     HStack(spacing: 3) {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 11, weight: .semibold))
-                        Text("返回")
+                        Text(L("返回", "Back"))
                             .font(.system(size: 11.5, weight: .medium))
                     }
                     .foregroundColor(Color(NSColor.systemBlue))
@@ -524,7 +530,7 @@ struct ContentView: View {
 
                 Spacer()
 
-                Text("偏好设置")
+                Text(L("偏好设置", "Settings"))
                     .font(.system(size: 12.5, weight: .semibold))
 
                 Spacer()
@@ -532,7 +538,7 @@ struct ContentView: View {
                 // 对称占位
                 HStack(spacing: 3) {
                     Image(systemName: "chevron.left")
-                    Text("返回")
+                    Text(L("返回", "Back"))
                 }
                 .font(.system(size: 11.5))
                 .opacity(0)
@@ -592,20 +598,20 @@ struct ContentView: View {
         VStack(spacing: 10) {
             ControlCard {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("屏幕规格")
+                    Text(L("屏幕规格", "Display Profile"))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.secondary)
 
                     HStack {
-                        Text("平板预设")
+                        Text(L("设备预设", "Device Preset"))
                             .font(.system(size: 11))
                         Spacer()
                         Picker("", selection: $viewModel.selectedPreset) {
-                            Text("Pad 9 Pro Max (13.3寸 3.4K)").tag(3)
-                            Text("小米平板 6/7 (11寸 2.8K)").tag(0)
-                            Text("Pad 6S Pro/7 Max (12.4寸)").tag(1)
-                            Text("Pad 6 Max (14寸 2.8K)").tag(2)
-                            Text("自定义分辨率").tag(4)
+                            Text(L("Pad 9 Pro Max (13.3寸 3.4K)", "Pad 9 Pro Max (13.3\" 3.4K)")).tag(3)
+                            Text(L("小米平板 6/7 (11寸 2.8K)", "Xiaomi Pad 6/7 (11\" 2.8K)")).tag(0)
+                            Text(L("Pad 6S Pro/7 Max (12.4寸)", "Pad 6S Pro/7 Max (12.4\")")).tag(1)
+                            Text(L("Pad 6 Max (14寸 2.8K)", "Pad 6 Max (14\" 2.8K)")).tag(2)
+                            Text(L("通用 DP-IN / 自定义分辨率", "Generic DP-IN / Custom")).tag(4)
                         }
                         .pickerStyle(MenuPickerStyle())
                         .frame(maxWidth: 180)
@@ -616,13 +622,13 @@ struct ContentView: View {
 
                     if viewModel.selectedPreset == 4 {
                         HStack(spacing: 6) {
-                            TextField("宽 (1704)", text: $viewModel.customWidth)
+                            TextField(L("宽 (1704)", "W (1704)"), text: $viewModel.customWidth)
                                 .textFieldStyle(RoundedBorderTextFieldStyle())
                             Text("×")
                                 .foregroundColor(.secondary)
-                            TextField("高 (1136)", text: $viewModel.customHeight)
+                            TextField(L("高 (1136)", "H (1136)"), text: $viewModel.customHeight)
                                 .textFieldStyle(RoundedBorderTextFieldStyle())
-                            Button("应用") {
+                            Button(L("应用", "Apply")) {
                                 viewModel.applyPresetOrRefreshRateChange()
                             }
                             .font(.system(size: 10.5, weight: .medium))
@@ -631,7 +637,7 @@ struct ContentView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("目标刷新率")
+                        Text(L("目标刷新率", "Target Refresh Rate"))
                             .font(.system(size: 11))
                         SegmentedPillBar(
                             options: [
@@ -654,21 +660,35 @@ struct ContentView: View {
 
             ControlCard {
                 VStack(alignment: .leading, spacing: 9) {
-                    Text("连接保护")
+                    Text(L("连接保护与设备白名单", "Device Allowlist & Safety"))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.secondary)
 
                     SettingsToggleRow(
-                        title: "仅自动接管小米平板",
-                        subtitle: "避免误接办公室普通外接显示器或投影仪",
+                        title: L("仅自动接管白名单 DP-IN 设备", "Allowlisted DP-IN Devices Only"),
+                        subtitle: L("默认匹配小米平板/DP-IN，避免误接办公室普通显示器", "Matches Xiaomi/DP-IN by default; protects desktop monitors"),
                         isOn: $viewModel.onlyXiaomiPadDisplay
                     )
+
+                    if viewModel.onlyXiaomiPadDisplay {
+                        VStack(alignment: .leading, spacing: 3) {
+                            TextField(
+                                L("自定义设备关键词 (逗号分隔，如: Lenovo, Portable, ASUS)", "Custom device keywords (comma-separated, e.g. Lenovo, Portable)"),
+                                text: $viewModel.customDPInKeywords
+                            )
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                            .font(.system(size: 10))
+                            Text(L("内置已支持 MI DISPLAY / Xiaomi / Redmi / DP-IN；可追加任意设备名", "Built-in: MI DISPLAY / Xiaomi / Redmi / DP-IN; add more anytime"))
+                                .font(.system(size: 8.5))
+                                .foregroundColor(.secondary)
+                        }
+                    }
 
                     Divider().opacity(0.5)
 
                     SettingsToggleRow(
-                        title: "断联后自动释放虚拟屏",
-                        subtitle: "拔线立即把窗口收回 Mac 主屏，防止窗口丢失",
+                        title: L("断联后自动释放虚拟屏", "Destroy Virtual Display on Disconnect"),
+                        subtitle: L("拔线立即把窗口收回 Mac 主屏，防止窗口丢失", "Immediately reclaims windows to Mac when unplugged"),
                         isOn: $viewModel.autoDestroyOnDisconnect
                     )
 
@@ -678,7 +698,7 @@ struct ContentView: View {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: 10))
                             .foregroundColor(.green)
-                        Text("DCI-P3 广色域 · 2× HiDPI 点对点高刷锁已启用")
+                        Text(L("DCI-P3 广色域 · 2× HiDPI 点对点高刷锁已启用", "DCI-P3 Wide Gamut · 2× HiDPI Refresh Lock Enabled"))
                             .font(.system(size: 9.5))
                             .foregroundColor(.secondary)
                     }
@@ -687,7 +707,7 @@ struct ContentView: View {
                         Button(action: { viewModel.mirrorToExternalDisplay() }) {
                             HStack {
                                 Image(systemName: "arrow.triangle.2.circlepath")
-                                Text("重新对齐镜像与 120Hz 物理链路")
+                                Text(L("重新对齐镜像与高刷物理链路", "Re-align Mirror & Physical Refresh Link"))
                             }
                             .font(.system(size: 10.5, weight: .medium))
                             .frame(maxWidth: .infinity)
@@ -708,37 +728,37 @@ struct ContentView: View {
         VStack(spacing: 10) {
             ControlCard {
                 VStack(alignment: .leading, spacing: 9) {
-                    Text("窗口与音频体验")
+                    Text(L("窗口与音频体验", "Windows & Audio"))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.secondary)
 
                     SettingsToggleRow(
-                        title: "断联记忆窗口，重连自动归位",
-                        subtitle: "插回 USB-C 后自动还原副屏上的应用窗口",
+                        title: L("断联记忆窗口，重连自动归位", "Restore Windows on Reconnect"),
+                        subtitle: L("插回 USB-C 后自动还原副屏上的应用窗口", "Automatically moves remembered windows back to display"),
                         isOn: $viewModel.autoRestoreWindows
                     )
 
                     Divider().opacity(0.5)
 
                     SettingsToggleRow(
-                        title: "插线保持 Mac 音频输出",
-                        subtitle: "拦截 MI DISPLAY 自动抢占系统扬声器",
+                        title: L("插线保持 Mac 音频输出", "Keep Mac Audio Output"),
+                        subtitle: L("拦截 DP-IN 设备自动抢占系统扬声器", "Prevents DP-IN displays from hijacking Mac audio"),
                         isOn: $viewModel.preventDpAudioHijack
                     )
 
                     Divider().opacity(0.5)
 
                     SettingsToggleRow(
-                        title: "全局快捷键",
-                        subtitle: "⌃⌥→ 移至副屏 · ⌃⌥← 收回 · ⌃⌥M 瞬移 · ⌃⌥P 画中画",
+                        title: L("全局快捷键", "Global Shortcuts"),
+                        subtitle: L("⌃⌥→ 移至副屏 · ⌃⌥← 收回 · ⌃⌥M 瞬移 · ⌃⌥P 画中画", "⌃⌥→ To Display · ⌃⌥← To Mac · ⌃⌥M Warp · ⌃⌥P PiP"),
                         isOn: $viewModel.enableGlobalHotkeys
                     )
 
                     Divider().opacity(0.5)
 
                     SettingsToggleRow(
-                        title: "鼠标边缘防误滑阻尼墙",
-                        subtitle: "防止光标无意滑出主屏，按住 Option 随时穿透",
+                        title: L("鼠标边缘防误滑阻尼墙", "Mouse Edge Barrier"),
+                        subtitle: L("防止光标无意滑出主屏，按住 Option 随时穿透", "Blocks accidental edge crossing; hold Option to pass"),
                         isOn: $viewModel.enableMouseBarrier
                     )
                 }
@@ -746,24 +766,24 @@ struct ContentView: View {
 
             ControlCard {
                 VStack(alignment: .leading, spacing: 9) {
-                    Text("触控与手写笔")
+                    Text(L("触控与手写笔", "Touch & Stylus"))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.secondary)
 
                     SettingsToggleRow(
-                        title: "有线手写笔 / HID 触控监听",
-                        subtitle: "DP-IN 固件仅开放手写笔 HID；手指触控请切无线",
+                        title: L("有线手写笔 / HID 触控监听", "Wired Stylus / HID Touch"),
+                        subtitle: L("小米 DP-IN 固件仅开放手写笔 HID；手指触控请切无线", "Xiaomi DP-IN exposes stylus HID; use wireless for finger touch"),
                         isOn: $viewModel.enableTouchControl
                     )
 
                     if viewModel.enableTouchControl || viewModel.touchStatusText != "未启用" {
                         HStack {
-                            Text("触控方向校准")
+                            Text(L("触控方向校准", "Touch Rotation"))
                                 .font(.system(size: 10.5))
                                 .foregroundColor(.secondary)
                             Spacer()
                             Picker("", selection: $viewModel.touchRotation) {
-                                Text("自动匹配").tag(TouchRotation.auto)
+                                Text(L("自动匹配", "Auto")).tag(TouchRotation.auto)
                                 Text("0°").tag(TouchRotation.deg0)
                                 Text("90°").tag(TouchRotation.deg90)
                                 Text("180°").tag(TouchRotation.deg180)
@@ -783,10 +803,10 @@ struct ContentView: View {
 
                     HStack {
                         SettingsToggleRow(
-                            title: "无线副屏模式 (RemoComp 可选扩展)",
+                            title: L("无线副屏模式 (RemoComp 可选扩展)", "Wireless Display Mode (RemoComp Optional)"),
                             subtitle: viewModel.isRemoCompInstalled
-                                ? "退出 DP-IN 后使用，支持全功能手指触控"
-                                : "未检测到 remocomp-host（可选，不影响有线 DP-IN）",
+                                ? L("退出 DP-IN 后使用，支持全功能手指触控", "Stream wirelessly with full multi-touch support")
+                                : L("未检测到 remocomp-host（可选，不影响有线 DP-IN）", "remocomp-host not found (optional; wired DP-IN unaffected)"),
                             isOn: Binding(
                                 get: { viewModel.isWirelessMode },
                                 set: { viewModel.toggleWirelessMode($0) }
@@ -799,7 +819,7 @@ struct ContentView: View {
                         Circle()
                             .fill(viewModel.isRemoCompInstalled ? Color.green : Color.secondary.opacity(0.45))
                             .frame(width: 5, height: 5)
-                        TextField("可选：自定义 remocomp-host 路径", text: $viewModel.customRemoCompPath)
+                        TextField(L("可选：自定义 remocomp-host 路径", "Optional: custom remocomp-host path"), text: $viewModel.customRemoCompPath)
                             .textFieldStyle(RoundedBorderTextFieldStyle())
                             .font(.system(size: 10))
                     }
@@ -821,7 +841,7 @@ struct ContentView: View {
             ControlCard {
                 VStack(alignment: .leading, spacing: 9) {
                     HStack {
-                        Text("平板生态联动 (USB 优先)")
+                        Text(L("平板生态联动 (USB 优先)", "Device Ecosystem (USB-ADB)"))
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundColor(.secondary)
                         Spacer()
@@ -829,21 +849,21 @@ struct ContentView: View {
                             Circle()
                                 .fill(viewModel.isAdbInstalled ? Color.green : Color.orange)
                                 .frame(width: 5, height: 5)
-                            Text(viewModel.isAdbInstalled ? "ADB 就绪" : "未发现 ADB")
+                            Text(viewModel.isAdbInstalled ? L("ADB 就绪", "ADB Ready") : L("未发现 ADB", "No ADB"))
                                 .font(.system(size: 9.5))
                                 .foregroundColor(.secondary)
                         }
                     }
 
                     HStack(spacing: 6) {
-                        TextField("无线备用 IP (有线 USB 可留空)", text: $viewModel.adbIP)
+                        TextField(L("无线备用 IP (有线 USB 可留空)", "Optional Wi-Fi IP (blank for USB)"), text: $viewModel.adbIP)
                             .textFieldStyle(RoundedBorderTextFieldStyle())
                             .font(.system(size: 10.5))
 
-                        Button("探测") { viewModel.autoDetectAdbDevice() }
+                        Button(L("探测", "Scan")) { viewModel.autoDetectAdbDevice() }
                             .font(.system(size: 10.5))
 
-                        Button("电量") { viewModel.fetchAdbBattery() }
+                        Button(L("电量", "Battery")) { viewModel.fetchAdbBattery() }
                             .font(.system(size: 10.5))
                     }
 
@@ -856,16 +876,16 @@ struct ContentView: View {
                     Divider().opacity(0.5)
 
                     SettingsToggleRow(
-                        title: "Mac 锁屏/休眠同步息屏",
-                        subtitle: "离开电脑时自动关闭平板屏幕省电",
+                        title: L("Mac 锁屏/休眠同步息屏", "Sync Mac Sleep/Wake to Pad"),
+                        subtitle: L("离开电脑时自动关闭平板屏幕省电", "Sends SLEEP/WAKEUP keycodes on Mac lock/wake"),
                         isOn: $viewModel.autoSleepSync
                     )
 
                     Divider().opacity(0.5)
 
                     SettingsToggleRow(
-                        title: "保持平板常亮防休眠",
-                        subtitle: "充电/有线连接时阻止平板自动息屏",
+                        title: L("保持平板常亮防休眠", "Keep Pad Screen Awake"),
+                        subtitle: L("充电/有线连接时阻止平板自动息屏", "Prevents tablet auto-sleep while plugged in"),
                         isOn: Binding(
                             get: { viewModel.stayAwake },
                             set: { enabled in
@@ -879,13 +899,28 @@ struct ContentView: View {
 
             ControlCard {
                 VStack(alignment: .leading, spacing: 9) {
-                    Text("系统启动")
+                    Text(L("系统与语言", "System & Language"))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.secondary)
 
+                    HStack {
+                        Text(L("界面语言 / Language", "Language / 语言"))
+                            .font(.system(size: 11))
+                        Spacer()
+                        Picker("", selection: $viewModel.appLanguage) {
+                            ForEach(AppLanguage.allCases, id: \.self) { lang in
+                                Text(lang.displayName).tag(lang)
+                            }
+                        }
+                        .pickerStyle(MenuPickerStyle())
+                        .frame(maxWidth: 145)
+                    }
+
+                    Divider().opacity(0.5)
+
                     SettingsToggleRow(
-                        title: "开机自启并常驻菜单栏",
-                        subtitle: "登录 macOS 自动运行，插线即刻生效",
+                        title: L("开机自启并常驻菜单栏", "Launch at Login"),
+                        subtitle: L("登录 macOS 自动运行，插线即刻生效", "Starts automatically in menu bar on login"),
                         isOn: Binding(
                             get: { viewModel.launchAtLogin },
                             set: { enabled in
@@ -902,9 +937,9 @@ struct ContentView: View {
                 HStack(spacing: 10) {
                     AppLogoBadge(size: 34)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("PadDisplayBar")
+                        Text("DPInForMac")
                             .font(.system(size: 11.5, weight: .semibold))
-                        Text("macOS 视网膜副屏 & 小米平板伴侣 · 120Hz HiDPI")
+                        Text(L("macOS 视网膜副屏 & DP-IN 控制中心 · 120Hz HiDPI", "macOS Retina DP-IN Display Hub · 120Hz HiDPI"))
                             .font(.system(size: 9.5))
                             .foregroundColor(.secondary)
                     }
@@ -916,11 +951,11 @@ struct ContentView: View {
 
     private func presetDisplayName(_ preset: Int) -> String {
         switch preset {
-        case 0: return "小米平板 6/7 · 11寸 2.8K"
-        case 1: return "Pad 6S Pro / 7 Max · 12.4寸"
-        case 2: return "Pad 6 Max · 14寸 2.8K"
-        case 3: return "Pad 9 Pro Max · 13.3寸 3.4K"
-        default: return "自定义视网膜副屏"
+        case 0: return L("小米平板 6/7 · 11寸 2.8K", "Xiaomi Pad 6/7 · 11\" 2.8K")
+        case 1: return L("Pad 6S Pro / 7 Max · 12.4寸", "Pad 6S Pro / 7 Max · 12.4\"")
+        case 2: return L("Pad 6 Max · 14寸 2.8K", "Pad 6 Max · 14\" 2.8K")
+        case 3: return L("Pad 9 Pro Max · 13.3寸 3.4K", "Pad 9 Pro Max · 13.3\" 3.4K")
+        default: return L("通用 DP-IN / 自定义视网膜副屏", "Generic DP-IN / Custom Retina")
         }
     }
 }
@@ -992,11 +1027,11 @@ private struct DualScreenArrangementView: View {
     var body: some View {
         VStack(spacing: 4) {
             // 上方槽位 (tag 3)
-            padSlot(tag: 3, label: "上", width: isPortrait ? 24 : 38, height: isPortrait ? 20 : 18)
+            padSlot(tag: 3, label: L("上", "Top"), width: isPortrait ? 24 : 38, height: isPortrait ? 20 : 18)
 
             HStack(spacing: 8) {
                 // 左侧槽位 (tag 1)
-                padSlot(tag: 1, label: "左", width: isPortrait ? 24 : 38, height: isPortrait ? 34 : 24)
+                padSlot(tag: 1, label: L("左", "Left"), width: isPortrait ? 24 : 38, height: isPortrait ? 34 : 24)
 
                 // 中央 Mac 主屏
                 ZStack {
@@ -1018,11 +1053,11 @@ private struct DualScreenArrangementView: View {
                 }
 
                 // 右侧槽位 (tag 0)
-                padSlot(tag: 0, label: "右", width: isPortrait ? 24 : 38, height: isPortrait ? 34 : 24)
+                padSlot(tag: 0, label: L("右", "Right"), width: isPortrait ? 24 : 38, height: isPortrait ? 34 : 24)
             }
 
             // 下方槽位 (tag 2)
-            padSlot(tag: 2, label: "下", width: isPortrait ? 24 : 38, height: isPortrait ? 20 : 18)
+            padSlot(tag: 2, label: L("下", "Bottom"), width: isPortrait ? 24 : 38, height: isPortrait ? 20 : 18)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 7)

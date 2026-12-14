@@ -16,6 +16,7 @@ echo "==> [2/3] 编译回归测试..."
 swiftc -Onone -module-cache-path "$CACHE_DIR" \
     -import-objc-header VirtualDisplayBridge.h \
     build/VirtualDisplayBridge.o \
+    AppLocalization.swift \
     DisplayManager.swift \
     MouseBarrierManager.swift \
     TouchControlManager.swift \

@@ -145,15 +145,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         guard let button = statusItem?.button, let vm = viewModel else { return }
         let tooltip: String
         if vm.isWirelessMode {
-            tooltip = "PadDisplayBar · 无线副屏推流中"
+            tooltip = L("DPInForMac · 无线副屏推流中", "DPInForMac · Wireless Streaming")
         } else if vm.isVirtualActive && vm.isPhysicalLinkDegraded {
-            tooltip = "PadDisplayBar · 物理链路未满速 (\(vm.physicalLinkSummary))"
+            tooltip = L("DPInForMac · 物理链路未满速 (\(vm.physicalLinkSummary))", "DPInForMac · Link Degraded (\(vm.physicalLinkSummary))")
         } else if vm.isVirtualActive {
-            tooltip = "PadDisplayBar · \(vm.physicalLinkSummary.isEmpty ? "视网膜副屏已连接" : vm.physicalLinkSummary)"
+            tooltip = "DPInForMac · \(vm.physicalLinkSummary.isEmpty ? L("视网膜副屏已连接", "Retina Display Active") : vm.physicalLinkSummary)"
         } else if vm.hasExternalDisplay {
-            tooltip = "PadDisplayBar · 已检测到副屏（未开启镜像）"
+            tooltip = L("DPInForMac · 已检测到副屏（未开启镜像）", "DPInForMac · DP-IN Display Detected (Idle)")
         } else {
-            tooltip = "PadDisplayBar · 等待连接小米平板"
+            tooltip = L("DPInForMac · 等待连接 DP-IN 外接设备", "DPInForMac · Waiting for DP-IN Display")
         }
 
         let degraded = vm.isVirtualActive && vm.isPhysicalLinkDegraded
@@ -247,32 +247,32 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
         let menu = NSMenu()
         let statusTitle = vm.isVirtualActive
-            ? (vm.physicalLinkSummary.isEmpty ? "视网膜副屏已激活" : vm.physicalLinkSummary)
-            : (vm.hasExternalDisplay ? "副屏已接入（未开启映射）" : "未连接副屏")
+            ? (vm.physicalLinkSummary.isEmpty ? L("视网膜副屏已激活", "Retina Display Active") : vm.physicalLinkSummary)
+            : (vm.hasExternalDisplay ? L("副屏已接入（未开启映射）", "Display Detected (Idle)") : L("未连接副屏", "No DP-IN Display"))
         let header = makeMenuItem(statusTitle, action: nil, symbol: vm.isVirtualActive ? "checkmark.circle.fill" : "display")
         header.isEnabled = false
         menu.addItem(header)
         menu.addItem(NSMenuItem.separator())
 
         menu.addItem(makeMenuItem(
-            vm.isVirtualActive ? "关闭视网膜镜像" : "开启视网膜镜像",
+            vm.isVirtualActive ? L("关闭视网膜镜像", "Disable Retina Mirror") : L("开启视网膜镜像", "Enable Retina Mirror"),
             action: #selector(quickToggleMirror),
             symbol: vm.isVirtualActive ? "stop.circle" : "play.circle"
         ))
 
         if vm.isVirtualActive {
             menu.addItem(makeMenuItem(
-                vm.isPortrait ? "切换为横屏" : "切换为竖屏",
+                vm.isPortrait ? L("切换为横屏", "Switch to Landscape") : L("切换为竖屏", "Switch to Portrait"),
                 action: #selector(quickTogglePortrait),
                 symbol: "rotate.right"
             ))
             menu.addItem(makeMenuItem(
-                "当前窗口移至副屏 (⌃⌥→)",
+                L("当前窗口移至副屏 (⌃⌥→)", "Move Window to Display (⌃⌥→)"),
                 action: #selector(quickMoveWindowToPad),
                 symbol: "rectangle.portrait.and.arrow.right"
             ))
             menu.addItem(makeMenuItem(
-                "重新锁定原生高刷与方位",
+                L("重新锁定原生高刷与方位", "Re-lock Native Refresh & Layout"),
                 action: #selector(quickRealignMirror),
                 symbol: "arrow.triangle.2.circlepath"
             ))
@@ -280,18 +280,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
         menu.addItem(NSMenuItem.separator())
         menu.addItem(makeMenuItem(
-            vm.isFloatingPipEnabled ? "关闭画中画浮窗 (⌃⌥P)" : "开启画中画浮窗 (⌃⌥P)",
+            vm.isFloatingPipEnabled ? L("关闭画中画浮窗 (⌃⌥P)", "Hide Floating PiP (⌃⌥P)") : L("开启画中画浮窗 (⌃⌥P)", "Show Floating PiP (⌃⌥P)"),
             action: #selector(quickTogglePip),
             symbol: vm.isFloatingPipEnabled ? "pip.exit" : "pip.enter"
         ))
         menu.addItem(makeMenuItem(
-            vm.enableMouseBarrier ? "关闭鼠标阻尼墙" : "开启鼠标阻尼墙",
+            vm.enableMouseBarrier ? L("关闭鼠标阻尼墙", "Disable Mouse Barrier") : L("开启鼠标阻尼墙", "Enable Mouse Barrier"),
             action: #selector(quickToggleBarrier),
             symbol: "rectangle.split.2x1"
         ))
 
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(makeMenuItem("退出 PadDisplayBar", action: #selector(NSApplication.terminate(_:)), symbol: "power", keyEquivalent: "q"))
+        menu.addItem(makeMenuItem(L("退出 DPInForMac", "Quit DPInForMac"), action: #selector(NSApplication.terminate(_:)), symbol: "power", keyEquivalent: "q"))
 
         statusItem?.menu = menu
         button.performClick(nil)
