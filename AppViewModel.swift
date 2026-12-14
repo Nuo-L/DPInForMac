@@ -187,7 +187,8 @@ class AppViewModel: ObservableObject {
     @Published var touchStatusText: String = "未启用"
     @Published var hasAccessibilityPermission: Bool = true
 
-    // 🌟 能力 10: 无线副屏模式 (运行时引用 RemoComp 的 remocomp-host，免线缆无线推流独立虚拟副屏)
+    // 🌟 能力 10: 无线副屏模式 (可选扩展：运行时引用 RemoComp 的 remocomp-host，免线缆无线推流独立虚拟副屏)
+    @Published var isRemoCompInstalled: Bool = false
     @Published var isWirelessMode: Bool = false
     @Published var wirelessStatusText: String = "无线副屏未启动"
     @Published var wirelessPairingCode: String = ""
@@ -195,6 +196,7 @@ class AppViewModel: ObservableObject {
         didSet {
             UserDefaults.standard.set(customRemoCompPath, forKey: "RemoCompHostPath")
             cachedRemoCompPathValid = false
+            refreshRemoCompAvailability()
         }
     }
     private var cachedRemoCompPath: String?
@@ -349,6 +351,7 @@ class AppViewModel: ObservableObject {
         }
         refreshLaunchAtLoginStatus()
         refreshAdbAvailability()
+        refreshRemoCompAvailability()
 
         GlobalHotkeyManager.shared.onAction = { [weak self] action in
             self?.handleGlobalHotkey(action)
@@ -1020,6 +1023,19 @@ class AppViewModel: ObservableObject {
         let bridge = VirtualDisplayBridge.shared()
         _ = bridge.mirrorToExternalDisplay()
         checkVirtualDisplayStatus()
+    }
+
+    func refreshRemoCompAvailability() {
+        let custom = customRemoCompPath
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let found = RemoCompWirelessManager.findHostExecutable(customPath: custom)
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.cachedRemoCompPath = found
+                self.cachedRemoCompPathValid = true
+                self.isRemoCompInstalled = (found != nil)
+            }
+        }
     }
 
     func refreshAdbAvailability() {

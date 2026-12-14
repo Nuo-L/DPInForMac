@@ -326,12 +326,13 @@ struct ContentView: View {
                     title: "无线触控",
                     subtitle: viewModel.isWirelessMode
                         ? (viewModel.wirelessPairingCode.isEmpty ? "RemoComp 推流中" : "配对码 \(viewModel.wirelessPairingCode)")
-                        : "手指触控模式",
+                        : (viewModel.isRemoCompInstalled ? "手指触控模式" : "需安装 RemoComp (可选)"),
                     isActive: viewModel.isWirelessMode,
                     accentColor: .orange,
-                    isEnabled: true,
+                    isEnabled: viewModel.isRemoCompInstalled || viewModel.isWirelessMode,
                     action: { viewModel.toggleWirelessMode(!viewModel.isWirelessMode) }
                 )
+                .help(viewModel.isRemoCompInstalled ? "使用 RemoComp 无线推流并启用多点手指触控" : "可选扩展：安装 remocomp-host 后即可无线推流与手指触控（不影响有线 DP-IN）")
 
                 ControlTileButton(
                     icon: "rectangle.split.2x1",
@@ -780,14 +781,28 @@ struct ContentView: View {
 
                     Divider().opacity(0.5)
 
-                    SettingsToggleRow(
-                        title: "无线副屏模式 (RemoComp)",
-                        subtitle: "退出 DP-IN 后使用，支持全功能手指触控",
-                        isOn: Binding(
-                            get: { viewModel.isWirelessMode },
-                            set: { viewModel.toggleWirelessMode($0) }
+                    HStack {
+                        SettingsToggleRow(
+                            title: "无线副屏模式 (RemoComp 可选扩展)",
+                            subtitle: viewModel.isRemoCompInstalled
+                                ? "退出 DP-IN 后使用，支持全功能手指触控"
+                                : "未检测到 remocomp-host（可选，不影响有线 DP-IN）",
+                            isOn: Binding(
+                                get: { viewModel.isWirelessMode },
+                                set: { viewModel.toggleWirelessMode($0) }
+                            )
                         )
-                    )
+                        .disabled(!viewModel.isRemoCompInstalled && !viewModel.isWirelessMode)
+                    }
+
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(viewModel.isRemoCompInstalled ? Color.green : Color.secondary.opacity(0.45))
+                            .frame(width: 5, height: 5)
+                        TextField("可选：自定义 remocomp-host 路径", text: $viewModel.customRemoCompPath)
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                            .font(.system(size: 10))
+                    }
 
                     if viewModel.isWirelessMode || viewModel.wirelessStatusText != "无线副屏未启动" {
                         Text(viewModel.wirelessStatusText)
