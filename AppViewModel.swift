@@ -1228,7 +1228,7 @@ class AppViewModel: ObservableObject {
 
     private var launchAgentURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/LaunchAgents/com.user.PadDisplayBar.plist")
+            .appendingPathComponent("Library/LaunchAgents/com.user.DPInForMac.plist")
     }
 
     func refreshLaunchAtLoginStatus() {
@@ -1242,9 +1242,9 @@ class AppViewModel: ObservableObject {
         if enabled {
             let dir = launchAgentURL.deletingLastPathComponent()
             try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
-            let appExec = Bundle.main.executablePath ?? "/Applications/PadDisplayBar.app/Contents/MacOS/PadDisplayBar"
+            let appExec = Bundle.main.executablePath ?? "/Applications/DPInForMac.app/Contents/MacOS/DPInForMac"
             let plist: [String: Any] = [
-                "Label": "com.user.PadDisplayBar",
+                "Label": "com.user.DPInForMac",
                 "ProgramArguments": [appExec],
                 "RunAtLoad": true,
                 "KeepAlive": false
