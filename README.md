@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/Swift%20%2B%20ObjC%2FC-O3%20%2B%20WMO-F05138?logo=swift" alt="Swift + ObjC/C" />
   <img src="https://img.shields.io/badge/Display-HiDPI%20120Hz%2F144Hz-0A84FF" alt="HiDPI 120Hz/144Hz" />
   <img src="https://img.shields.io/badge/Tests-123%2F123%20Passing-34C759" alt="Tests 123/123 Passing" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
 </p>
 
 ---
@@ -52,7 +53,7 @@
 
 ### 5. 无锁鼠标阻尼墙、触控与无线副屏（RemoComp）
 - **C11 SeqLock 无锁鼠标边缘阻尼墙**：防止光标误滑入副屏，按住 `Option` 键即可平滑穿透；纯 C `CGEventTap` 内联判定，单次耗时 **4.97 ns**。
-- **无线副屏模式（引用 `RemoComp`）**：运行时自动发现本机 `remocomp-host`，将虚拟副屏通过 `--display-id` 无线推流至平板端 `RemoComp` App，获得完整的手指多点触控体验。
+- **无线副屏模式（引用 `RemoComp`）**：运行时自动发现本机 `remocomp-host`，以 `--allow-lan --short-code --width --height --fps`（并附带 `--display-id` 参数）启动无线推流至平板端 `RemoComp` App，获得完整的手指多点触控体验。
 - **USB-ADB 生态联动**：优先走 `127.0.0.1:5037` SmartSocket 零子进程通信，免填 IP 即可查询电量/温度、Mac 锁屏/唤醒联动平板息屏/亮屏（显式发送 `KEYCODE_SLEEP 223` / `KEYCODE_WAKEUP 224`）及屏幕常亮。
 - **`kqueue` 零 CPU 崩溃自愈守护**：监听主进程 `EVFILT_PROC | NOTE_EXIT`，异常退出时自动清理残留状态与子进程。
 
@@ -62,7 +63,7 @@
 
 在 **小米平板 9 Pro Max（HyperOS）+ macOS 15** 实机全链路验证后确认：
 - **有线 DP-IN 模式**：平板系统服务 `vendor.xiaomi.usb.dp-service` 会独占触摸屏硬件，仅向 Mac 暴露手写笔 HID 描述符（`hidg1`, Report ID 3），手指触摸不会向 Mac 发送 HID 报告。因此有线模式定位为 **零延迟 120Hz 高刷显示副屏**（支持小米手写笔与 Mac 键鼠）。
-- **需要手指触控**：点击主面板 **2×2 快捷瓷贴左下角「无线触控」**（或在 **设置 → 联动** 查看配对码），切换至 **RemoComp 无线副屏模式** 即可使用完整的多点手指触控。
+- **需要手指触控**：点击主面板 **2×2 快捷瓷贴左下角「无线触控」**（或在 **设置 → 交互** 开启并查看完整配对状态），切换至 **RemoComp 无线副屏模式** 即可使用完整的多点手指触控，主面板瓷贴会直接显示配对码。
 
 ---
 
@@ -132,3 +133,28 @@ open /Applications/PadDisplayBar.app
 - **输入监控**（`系统设置 → 隐私与安全性 → 输入监控`）：用于 `IOHIDManager` 接收外接 USB HID Digitizer 原始报告。
 - **屏幕录制**（`系统设置 → 隐私与安全性 → 屏幕录制`）：用于 60 FPS 悬浮画中画（PiP）。
 - **运行时日志**：`~/Library/Logs/PadDisplayBar.log`（64KB 双缓冲聚合写入，512KB 自动轮转，退出时自动刷盘）。
+
+---
+
+## 📋 系统要求与前置依赖
+
+- **必需**：macOS 11.0+、Xcode Command Line Tools（提供 `clang` 与 `swiftc`）。
+- **可选（USB-ADB 生态与硬件背光）**：本机安装 Android `adb`（如 `brew install android-platform-tools`），用于电量查询、硬件背光直调与锁屏/唤醒联动。
+- **可选（无线触控副屏）**：本机编译或放置 `RemoComp` 的 `remocomp-host` 可执行文件（支持 `/usr/local/bin`、`/opt/homebrew/bin`、`~/Applications` 或 `~/Workspace/RemoComp/target/{release,debug}/`）。
+
+---
+
+## 🤝 贡献指南 (Contributing)
+
+欢迎提交 Issue 与 Pull Request！开发与提交流程建议：
+
+1. Fork 本仓库并创建功能分支：`git checkout -b feat/your-feature`
+2. 完成修改后，务必运行全部回归测试确保 `123/123` 通过：`./test.sh`
+3. 验证 Release 打包无编译警告：`./build.sh`
+4. 提交清晰的 Commit Message 并发起 Pull Request。
+
+---
+
+## 📄 开源协议 (License)
+
+本项目基于 [MIT License](LICENSE) 开源。

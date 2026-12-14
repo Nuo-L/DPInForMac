@@ -324,7 +324,9 @@ struct ContentView: View {
                 ControlTileButton(
                     icon: "hand.point.up.left.fill",
                     title: "无线触控",
-                    subtitle: viewModel.isWirelessMode ? "RemoComp 推流中" : "手指触控模式",
+                    subtitle: viewModel.isWirelessMode
+                        ? (viewModel.wirelessPairingCode.isEmpty ? "RemoComp 推流中" : "配对码 \(viewModel.wirelessPairingCode)")
+                        : "手指触控模式",
                     isActive: viewModel.isWirelessMode,
                     accentColor: .orange,
                     isEnabled: true,
