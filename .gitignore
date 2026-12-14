@@ -1,0 +1,13 @@
+# Build artifacts
+build/
+PadDisplayBar.app/
+PadDisplayBar.zip
+*.o
+*.dSYM/
+
+# macOS & IDE
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
