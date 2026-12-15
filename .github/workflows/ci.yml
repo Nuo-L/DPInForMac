@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run regression tests
+        run: |
+          chmod +x test.sh build.sh install.sh release.sh
+          ./test.sh
+
+      - name: Build Release app bundle
+        run: ./build.sh

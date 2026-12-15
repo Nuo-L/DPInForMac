@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Assets/AppIcon.png" width="128" height="128" alt="DPInForMac App Icon" />
+  <img src="Resources/Assets/AppIcon.png" width="128" height="128" alt="DPInForMac App Icon" />
 </p>
 
 <h1 align="center">DPInForMac</h1>
@@ -75,6 +75,9 @@
 
 # 3. 安装到 /Applications 并启动
 ./install.sh
+
+# 4. 打包规范 Release 产物（.zip、.dmg 与 SHA256SUMS.txt）
+./release.sh v1.0.0
 ```
 
 ---

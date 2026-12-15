@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Assets/AppIcon.png" width="128" height="128" alt="DPInForMac App Icon" />
+  <img src="Resources/Assets/AppIcon.png" width="128" height="128" alt="DPInForMac App Icon" />
 </p>
 
 <h1 align="center">DPInForMac</h1>
@@ -99,6 +99,9 @@ Verified on **Xiaomi Pad 9 Pro Max (HyperOS) + macOS 15**:
 
 # 3. Install to /Applications and launch
 ./install.sh
+
+# 4. Package Release archives (.zip, .dmg, SHA256SUMS.txt)
+./release.sh v1.0.0
 ```
 
 ---
@@ -122,11 +125,7 @@ Verified on **Xiaomi Pad 9 Pro Max (HyperOS) + macOS 15**:
 
 ## 🤝 Contributing
 
-Contributions, issues, and PRs are welcome!
-1. Fork the repo and create your branch: `git checkout -b feat/your-feature`
-2. Run all tests: `./test.sh`
-3. Verify clean Release build: `./build.sh`
-4. Open a Pull Request.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for project structure and PR guidelines, and [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ---
 

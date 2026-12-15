@@ -1,8 +1,10 @@
 build/
+dist/
 DPInForMac.app/
 DPInForMac.zip
 PadDisplayBar.app/
 PadDisplayBar.zip
+*.dmg
 *.o
 *.dSYM/
 .DS_Store
