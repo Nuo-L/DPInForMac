@@ -5,11 +5,11 @@
 <h1 align="center">DPInForMac</h1>
 
 <p align="center">
-  <strong>A 120Hz Retina DP-IN Secondary Display Hub for macOS &amp; Android Tablets (USB-C DP-IN + Optional Wireless)</strong>
+  <strong>专为 macOS 与 USB-C DP-IN 平板/便携屏打造的 120Hz 视网膜副屏控制中心</strong>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a>
+  <strong>简体中文</strong> | <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
@@ -22,113 +22,66 @@
 
 ---
 
-## 📖 Overview
+## 📖 项目简介
 
-**DPInForMac** (formerly *PadDisplayBar*) is an ultra-lightweight (**~7.3 MB** idle physical memory, **0.0%** idle CPU) macOS menu bar utility built for turning **USB-C DP-IN tablets and portable monitors** — including Xiaomi Pad (Pad 9 Pro Max / Pad 6 / 7 / 6S Pro / 6 Max) and **any custom allowlisted DP-IN display** — into a sharp **2× HiDPI 120Hz/144Hz Retina secondary display** for your Mac.
+**DPInForMac**（原 *PadDisplayBar*）是一款极致轻量（待机物理内存 **~7.3 MB**，CPU **0.0%**）的 macOS 菜单栏常驻应用，专为将 **小米平板（Pad 9 Pro Max / Pad 6 / 7 / 6S Pro / 6 Max）** 及 **任意自定义白名单 DP-IN 平板/便携屏** 通过 **USB-C DP-IN 有线直连**（或可选 **RemoComp 无线推流**）变为 Mac 视网膜高刷副屏而设计。
 
-Built directly on macOS `CoreGraphics`, `CGVirtualDisplay`, `ScreenCaptureKit`, `CoreAudio`, `IOKit (IOHIDManager)`, Carbon `RegisterEventHotKey`, BSD `sysctl`, and native ADB SmartSocket, it eliminates common macOS external-tablet pain points: **blurry LoDPI scaling, 60Hz link throttling, lost windows on unplug, DP audio hijacking, and sluggish menu bar UI**.
-
----
-
-## ✨ Key Features
-
-### 1. Retina HiDPI Virtual Display & 120Hz/144Hz Link Lock
-- **Built-in & Generic Presets**: Includes presets for Xiaomi Pad 9 Pro Max (`3408×2272` 3:2), 11" (`2880×1800`), 12.4" (`3200×2136`), 14", plus **Generic DP-IN / Custom Resolution** for any third-party DP-IN tablet or portable monitor, with DCI-P3 D65 color primaries.
-- **Auto DP-IN Alignment**: Automatically detects allowlisted DP-IN displays on plug-in, matches native `2× HiDPI @ 120Hz` modes, and mirrors the virtual Retina display. If macOS throttles the physical link to 60Hz, a live warning badge and one-click **Lock High Hz** button appear.
-- **Extensible Multi-Monitor Allowlist**: Built-in safe matching for `MI DISPLAY` / `Xiaomi` / `Redmi` / `DP-IN`, plus **custom comma-separated device keywords** in **Settings → Display** so you can whitelist Lenovo, Huawei, ASUS, UPERFECT, or any future DP-IN display without hijacking your desk 4K monitor.
-- **Zero-Blackout Hot Switching**: Instant switching across 4 Retina scaling tiers (*More Space / Default / Larger / Largest*), 4 relative placements (*Right / Left / Bottom / Top*), Portrait/Landscape rotation, and 60 / 90 / 120 / 144Hz refresh rates.
-
-### 2. macOS Control-Center Popover & Dynamic Menu Bar Icon
-- **Visual Dual-Screen Stage**: Interactive arrangement widget showing Mac + Pad relative positions — click any side slot to reposition immediately.
-- **Bilingual UI (English / 简体中文)**: Automatically follows macOS system language, or switch manually in **Settings → System → Language**.
-- **Adaptive Vector Status Icon**: Pure CoreGraphics template icon reflecting orientation, active state, 60Hz link-degradation dot, and wireless streaming waves; **right-click** for quick mirror, rotation, window move, PiP, and mouse barrier toggles.
-
-### 3. Cross-Screen Window Actions, Auto-Restore & Global Shortcuts
-- **Zero-CPU Carbon Global Shortcuts**:
-  - `⌃⌥→` — Move focused window to secondary display
-  - `⌃⌥←` — Return focused window to Mac
-  - `⌃⌥M` — Warp cursor between Mac and secondary display centers
-  - `⌃⌥P` — Toggle 60fps Floating PiP preview
-- **Safe Reclaim & Auto-Restore**: Reclaims windows back to Mac on unplug and records layout via single-call `CGWindowListCopyWindowInfo` + 64-bit FNV-1a fingerprinting to restore windows upon reconnect.
-
-### 4. Independent Brightness/Warmth, Audio Guard & 60fps Zero-Copy PiP
-- **Hardware Backlight + Software Eye-Care**: Adjust tablet physical backlight over USB-ADB, or independently tune software brightness and warm color temperature (`3000K–6500K`) via `CGSetDisplayTransferByFormula` without tinting your Mac screen.
-- **DP-IN Audio Hijack Guard**: Listens to `CoreAudio` default output device changes to prevent DP-IN displays from stealing Mac speaker/headphone audio on plug-in.
-- **60 FPS Zero-Copy Floating PiP**: On macOS 12.3+, `ScreenCaptureKit` (`SCStream`) writes GPU `IOSurfaceRef` directly to `CALayer.contents` + `CATransaction.flush()` on the capture queue (**0 CPU pixel copies, 0 main-thread wakeups**).
-
-### 5. Lock-Free Mouse Barrier, Stylus HID & Optional Wireless Mode (`RemoComp`)
-- **C11 SeqLock Mouse Edge Barrier**: Prevents accidental cursor drift onto the secondary screen; hold `Option` to pass through seamlessly (`4.97 ns` per check in pure C `CGEventTap`).
-- **Optional Wireless Touch Mode (`RemoComp`)**: Zero compile-time dependency. If `remocomp-host` is present on your Mac (or configured in **Settings → Input**), DPInForMac lets you stream wirelessly for full multi-finger touch support. If not installed, wired DP-IN works standalone and the wireless tile cleanly indicates it is optional.
-- **USB-ADB Companion**: Uses `127.0.0.1:5037` SmartSocket (no subprocess spawn) for battery/temperature readout, Mac sleep/wake sync (`KEYCODE_SLEEP 223` / `KEYCODE_WAKEUP 224`), and keep-awake.
-- **`kqueue` Crash Watchdog**: Monitors main process `EVFILT_PROC | NOTE_EXIT` with zero CPU overhead to restore mouse isolation, gamma, and clean up child processes on abnormal exit.
+它直接基于 macOS 底层 `CoreGraphics`、`CGVirtualDisplay`、`ScreenCaptureKit`、`CoreAudio`、`IOKit (IOHIDManager)`、Carbon `RegisterEventHotKey`、BSD 内核 `sysctl` 与原生 ADB SmartSocket 协议构建，彻底解决 macOS 外接平板/DP-IN 屏幕时常见的 **模糊 LoDPI、降频 60Hz、拔线窗口丢失、DP 音频被抢占、菜单栏卡顿** 等痛点。
 
 ---
 
-## ⚠️ Hardware Note on Xiaomi Pad Wired DP-IN Touch
+## ✨ 核心功能
 
-Verified on **Xiaomi Pad 9 Pro Max (HyperOS) + macOS 15**:
-- **Wired DP-IN Mode**: HyperOS `vendor.xiaomi.usb.dp-service` claims the touchscreen hardware and only exposes a **stylus HID** descriptor (`hidg1`, Report ID 3) to macOS — finger touches do not emit USB HID reports. Wired mode is therefore positioned as a **zero-latency 120Hz HiDPI display + stylus** experience.
-- **Need Multi-Finger Touch?**: Install the optional `RemoComp` (`remocomp-host`) companion and click **Wireless Touch** on the main panel (or **Settings → Input**) to see the pairing code directly on the tile.
+### 1. 视网膜 HiDPI 虚拟副屏与 120Hz/144Hz 物理链路锁定
+- **精准预设与通用可扩展**：内置小米平板 9 Pro Max (`3408×2272` 3:2)、11 寸 (`2880×1800`)、12.4 寸 (`3200×2136`)、14 寸以及 **通用 DP-IN / 自定义分辨率** 预设，注入 DCI-P3 D65 广色域基色坐标。
+- **物理 DP-IN 自动对齐**：插线自动识别白名单设备、匹配物理 `2× HiDPI @ 120Hz` 模式并建立虚拟屏镜像；若链路被系统降频至 60Hz，菜单栏图标与主面板会实时弹出降频告警并提供一键 **「锁定高刷」**。
+- **可扩展多显示器白名单保护**：内置安全匹配 `MI DISPLAY` / `Xiaomi` / `Redmi` / `DP-IN`，并支持在 **设置 → 显示** 添加 **自定义设备关键词**（如 `Lenovo`、`Huawei`、`Portable`、`ASUS` 等），轻松适配未来更多 DP-IN 外接设备，同时绝不误劫持桌面 4K 显示器。
+- **零黑屏热切换**：支持 4 档视网膜缩放（更多空间 / 标准 / 大字 / 超大）、4 方位可视化摆放（右 / 左 / 下 / 上）、横竖屏切换与刷新率切换（60 / 90 / 120 / 144Hz）。
+
+### 2. macOS 控制中心风格菜单与中英双语支持
+- **可视化双屏排布舞台**：主面板直观呈现 Mac 与副屏的相对位置，点击四周槽位即可实时调整方位。
+- **完整中英双语界面**：默认跟随 macOS 系统语言，也可在 **设置 → 联动 → 界面语言** 随时切换 `English` / `简体中文`。
+- **动态矢量菜单栏图标**：纯 CoreGraphics 模板图标，自动适配浅色/深色菜单栏，实时反映横/竖屏、点亮/待机、60Hz 降频告警点与无线推流波纹；**右键菜单栏图标**可一键开关镜像、旋转、扔窗口、画中画与阻尼墙。
+
+### 3. 窗口跨屏速递、断联记忆恢复与全局快捷键
+- **Carbon 零 CPU 全局快捷键**：
+  - `⌃⌥→`：将当前聚焦窗口一键移至副屏
+  - `⌃⌥←`：将当前聚焦窗口一键收回 Mac 主屏
+  - `⌃⌥M`：主副屏中央瞬移光标
+  - `⌃⌥P`：开关 60fps 悬浮画中画（PiP）
+- **断联无缝回收与重连自动还原**：拔线自动释放虚拟屏，将副屏窗口全部安全收回 Mac 主屏；后台基于单次 `CGWindowListCopyWindowInfo` + 64-bit 指纹去重记录副屏窗口布局，下次插线自动送回原位。
+
+### 4. 独立显示调节、音频防抢占与 60fps 零拷贝画中画
+- **硬件背光 + 软件护眼双模式**：支持通过 USB-ADB 直接调节平板物理背光，或使用 `CGSetDisplayTransferByFormula` 对副屏独立调节软件亮度与护眼暖色温（3000K–6500K），不误伤 Mac 主屏。
+- **DP-IN 音频防抢占守护**：基于 `CoreAudio` 监听默认音频输出设备变化，插线时自动保持 Mac 本机扬声器/耳机输出，防止声音被切到外接屏喇叭。
+- **60 FPS 零拷贝悬浮画中画（PiP）**：macOS 12.3+ 使用 `ScreenCaptureKit` (`SCStream`) 在采集队列直接将 GPU `IOSurfaceRef` 写入 `CALayer.contents` 并 `CATransaction.flush()`，**0 CPU 像素拷贝、稳态 0 主线程唤醒**。
+
+### 5. 无锁鼠标阻尼墙、触控与可选无线副屏（RemoComp）
+- **C11 SeqLock 无锁鼠标边缘阻尼墙**：防止光标误滑入副屏，按住 `Option` 键即可平滑穿透；纯 C `CGEventTap` 内联判定，单次耗时 **4.97 ns**。
+- **可选无线副屏模式（引用 `RemoComp`）**：零编译依赖。若本机安装了 `remocomp-host`（或在 **设置 → 交互** 指定路径），即可一键开启无线推流并获得完整的多点手指触控；未安装时主面板自动提示为可选扩展，完全不影响有线 DP-IN 使用。
+- **USB-ADB 生态联动**：优先走 `127.0.0.1:5037` SmartSocket 零子进程通信，免填 IP 即可查询电量/温度、Mac 锁屏/唤醒联动平板息屏/亮屏（`KEYCODE_SLEEP 223` / `KEYCODE_WAKEUP 224`）及屏幕常亮。
+- **`kqueue` 零 CPU 崩溃自愈守护**：监听主进程 `EVFILT_PROC | NOTE_EXIT`，异常退出时自动清理残留状态与子进程。
 
 ---
 
-## ⚡️ Performance Benchmarks (Release `-O3` + `-whole-module-optimization`)
-
-| Hot Path | Baseline | Optimized | Speedup |
-| :--- | ---: | ---: | ---: |
-| LAN Device IP Probe (`scanXiaomiDeviceIP`) | `10,064 ms` (`arp -a`) | **`0.045 ms`** (BSD `sysctl`) | **~222,600×** |
-| Display List Hot Path (`getActiveDisplays`) | `1.42 ms` | **`57 ns`** (atomic topology epoch) | **~24,900×** |
-| Multi-Touch Node Scan (`parseAllDirectTouchDevices`) | `262.7 µs` (Swift) | **`1.19 µs`** (C `-O3` + `memmem`) | **~221×** |
-| Background Window Snapshot (`snapshotWindows`) | `86.17 ms` (main AX) | **`2.86 ms`** (bg `CGWindowList` hash) | **~30× (0ms main)** |
-| Binary Touch Stream (`PadTouchProcessBinaryChunkC`) | `86.07 ns/frame` | **`13.62 ns/frame`** (slot-0 inline) | **6.32×** |
-| Mouse Barrier Check (`PadDisplayBarrierCheckShouldClamp`) | `29.74 ns` | **`4.97 ns`** (SeqLock + inline) | **5.98×** |
-| Double-Buffered Logger (`PadDisplayLogUTF8`) | `126.7 ns` | **`77.6 ns`** (reciprocal LUT) | **1.63×** |
-| Floating PiP Preview | ~2.8 FPS | **60 FPS** (`IOSurface`, 0 main wakeups) | **21×** |
-| Idle Physical Memory Footprint | `~49–70 MB` | **`~7.3 MB`** (Popover idle release) | **-85% RAM** |
-
----
-
-## 🛠 Build, Test & Install
+## 🛠 编译、测试与安装
 
 ```bash
-# 1. Run all regression tests (127/127 assertions)
+# 1. 运行全部回归测试（127/127 断言）
 ./test.sh
 
-# 2. Build & sign Release app (auto-uses RemoCompDev cert if present to preserve TCC)
+# 2. 编译打包 Release 版本（生成 DPInForMac.app，优先使用 RemoCompDev 证书签名）
 ./build.sh
 
-# 3. Install to /Applications and launch
+# 3. 安装到 /Applications 并启动
 ./install.sh
 
-# 4. Package Release archives (.zip, .dmg, SHA256SUMS.txt)
+# 4. 打包规范 Release 产物（.zip、.dmg 与 SHA256SUMS.txt）
 ./release.sh v1.0.0
 ```
 
 ---
 
-## 📋 Requirements & Optional Dependencies
+## 📄 开源协议 (License)
 
-- **Required**: macOS 11.0+, Xcode Command Line Tools (`clang` & `swiftc`).
-- **Optional (USB-ADB & Hardware Backlight)**: Android `adb` (`brew install android-platform-tools`).
-- **Optional (Wireless Touch Mode)**: `RemoComp` `remocomp-host` binary in `/usr/local/bin`, `/opt/homebrew/bin`, `~/Applications`, `~/Workspace/RemoComp/target/{release,debug}/`, or a custom path in **Settings → Input**.
-
----
-
-## 🔐 Permissions & Logs
-
-- **Accessibility**: Window movement, touch injection, and `CGEventTap` mouse barrier.
-- **Input Monitoring**: `IOHIDManager` USB HID Digitizer stylus input.
-- **Screen Recording**: 60 FPS Floating PiP preview.
-- **Runtime Log**: `~/Library/Logs/PadDisplayBar.log` (64KB double-buffered, 512KB rotation).
-
----
-
-## 🤝 Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for project structure and PR guidelines, and [CHANGELOG.md](CHANGELOG.md) for release history.
-
----
-
-## 📄 License
-
-Licensed under the [MIT License](LICENSE).
+本项目基于 [MIT License](LICENSE) 开源。
